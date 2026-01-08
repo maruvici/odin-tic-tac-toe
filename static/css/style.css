@@ -1,3 +1,13 @@
+@font-face {
+  font-family: "Roboto";
+  src: url(../assets/font/Roboto-Regular.ttf);
+}
+
+@font-face {
+  font-family: "Norse";
+  src: url(../assets/font/Norse.otf);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -8,19 +18,235 @@
 }
 
 html, body {
-  font-size: 62.5%;
+  color: var(--text-color);
   height: 100%;
+  font-family: 'Roboto', 'system-ui';
+}
+
+button {
+  all: unset;
+  cursor: pointer;
+}
+
+button:hover {
+  color: var(--primary-color);
+}
+
+input, button, textarea, select {
+  font: inherit;
 }
 
 /* --- CSS VARIABLES --- */
 :root {
-  --primary-color: #000000;
-  --bg-color: #ffffff;
-  --text-color: #333333;
+  --primary-color:#3F72AF;
+  --bg-color: #DBE2EF;
+  --header-color: #F9F7F7;
+  --text-color: #112D4E;
+  --gameboard-color: rgb(17, 45, 78);
+  --gameboard-text-color: #DBE2EF;
+  --cell-size: 10rem;
 }
 
-:dark-mode {
-  --primary-color: #ffffff;
-  --bg-color: #000000;
-  --text-color: #bcbcbc;
+.dark-mode {
+  --primary-color:#00ADB5;
+  --bg-color: #393E46;
+  --header-color: #222831;
+  --text-color: #EEEEEE;
+  --gameboard-color: rgb(238, 238, 238);
+  --gameboard-text-color: #393E46;
+  --cell-size: 10rem;
+}
+
+.container {
+  display: flex;
+  flex-flow: column nowrap;
+  height: 100vh;
+  width: 100vw;
+}
+
+.header {
+  background-color: var(--header-color);
+  padding: 1rem 2rem;
+
+  display: flex;
+  justify-content: space-between;
+  align-items:center;
+}
+
+.header .logo {
+  display: flex;
+  align-items:center;
+}
+
+.header span,
+.main-content .gameState .gameTitle,
+.main-content .gameState .gameTurn,
+.main-content .gameState .gameScores {
+  color: var(--primary-color);
+  font-family: "Norse", "system-ui";
+}
+
+.main-content .gameState .gameTurn {
+  font-size: 2rem;
+}
+
+.header span {
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.header .buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+.main-content {
+  background-color: var(--bg-color);
+  flex: 1 1 0;
+  padding: 2rem;
+
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.main-content .gameState {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gameState .gameTitle {
+  font-size: 5rem;
+  font-weight: 700;
+}
+
+.main-content .gameState .gameScores {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gameboard-color);
+  display: flex;
+  justify-content: space-between;
+  gap: 10rem;
+}
+
+.main-content .buttons button {
+  background-color: var(--gameboard-color);
+  border-radius: 1rem;
+  color: var(--header-color);
+  font-size: large;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+}
+
+.main-content .gameboard {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell-size));
+  grid-template-rows: repeat(3, var(--cell-size));
+  gap: 0.3rem;
+  background-color: var(--gameboard-color);
+  width: fit-content;
+}
+
+.main-content .cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  background-color: var(--header-color);
+  border: 0.3rem solid var(--gameboard-color);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5rem;
+  font-family: sans-serif;
+  cursor: pointer;
+}
+
+.main-content .cell span {
+  color: var(--gameboard-color);
+}
+
+/* Hover effect for empty cells */
+.main-content .cell:hover {
+  background-color: var(--primary-color);
+}
+
+.main-content .cell:has(span:not(:empty)) {
+  pointer-events: none;
+  background-color: var(--header-color);
+}
+
+.footer {
+  background-color: var(--header-color);
+  font-weight: bold;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Dialog CSS Styling */
+dialog[open] {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 1rem rgba(255, 255, 255, 0.3);
+
+    display: flex;
+    flex-flow: column nowrap;
+    justify-content: center; /* Horizontally centers content */
+    align-items: center; /* Vertically centers content */
+    height: 50vh; /* Ensures the container takes up the full viewport height */
+    width: 25vw;
+}
+
+dialog[open] .buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.7); 
+}
+
+dialog[open] {
+  padding: 2rem;
+}
+
+dialog[open] fieldset {
+  display: flex;
+  flex-flow: column nowrap;
+  border: none;
+  gap: 1rem;
+}
+
+dialog[open] form .formQuestion {
+  display: flex;
+  flex-flow: column nowrap;
+  flex: 1 1 0;
+  gap: 0.2rem;
+}
+
+dialog[open] form .formQuestion input {
+  border-radius: 0.5rem;
+  padding: 0.3rem;
+}
+
+dialog[open] form .formQuestion input:user-valid {
+  border: 3px solid green;
+}
+
+dialog[open] form .formQuestion input:user-invalid {
+  border: 3px solid red;
+}
+
+dialog[open] .buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 1rem;
 }

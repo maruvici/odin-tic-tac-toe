@@ -4,10 +4,74 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./static/css/style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <script src="./static/js/script.js" defer></script>
-    <title>Document</title>
+    <title>Odin: Tic-Tac-Toe</title>
 </head>
 <body>
-    Hello, World!
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <span>Tic-Tac-Toe</span>
+            </div>
+            <div class="buttons">
+                <button id="toggleButton" onclick="toggleMode()">
+                    <i class="material-symbols-outlined" id="toggleIcon"></i>
+                </button>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="gameState">
+                <p class="gameTitle">Tic-Tac-Toe</p>
+                <p class="gameTurn"></p>
+                <div class="gameScores">
+                    <span class="p1Score"></span>
+                    <span class="p2Score"></span>
+                </div>
+            </div>
+            <div class="buttons">
+                <button id="dialogIcon">New Game</button>
+            </div>
+            <div class="gameboard">
+                <div class="cell" data-row="0" data-col="0"><span></span></div>
+                <div class="cell" data-row="0" data-col="1"><span></span></div>
+                <div class="cell" data-row="0" data-col="2"><span></span></div>
+                
+                <div class="cell" data-row="1" data-col="0"><span></span></div>
+                <div class="cell" data-row="1" data-col="1"><span></span></div>
+                <div class="cell" data-row="1" data-col="2"><span></span></div>
+                
+                <div class="cell" data-row="2" data-col="0"><span></span></div>
+                <div class="cell" data-row="2" data-col="1"><span></span></div>
+                <div class="cell" data-row="2" data-col="2"><span></span></div>
+            </div>
+        </div>
+        <div class="footer">
+            <span>&copy; 2026 Maruvici</span>
+        </div>
+        <dialog>
+            <h1>New Game</h1>
+            <form id="newGameForm" autocomplete="off">
+                <fieldset>
+                    <div class="formQuestion">
+                        <label for="p1Name">Player 1 Name:</label>
+                        <input type="text" id="p1Name" name="p1Name" required placeholder="Odin">
+                    </div>
+                    <div class="formQuestion">
+                        <label for="p2Name">Player 2 Name:</label>
+                        <input type="text" id="p2Name" name="p2Name" required placeholder="Freya">
+                    </div>
+                    <div class="formQuestion">
+                        <label for="gameRounds">Number of Rounds:</label>
+                        <input type="number" min=1 max=10 id="gameRounds" name="gameRounds" required placeholder="1-10">
+                    </div>
+                    <div class="buttons">
+                        <button class="material-symbols-outlined" id="closeButton">cancel</button>
+                        <button type="submit" class="material-symbols-outlined" id="addButton">play_arrow</button>
+                    </div>
+                </fieldset>
+            </form>
+        </dialog>
+    </div>
 </body>
 </html>
