@@ -3,131 +3,193 @@
  * Author: maruvici
  */
 
-'use strict';
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('DOM fully loaded and parsed');
-    playGame();
+"use strict";
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("DOM fully loaded and parsed");
+  init();
 });
 
 /**
  * Main functions
  */
 
-function createPlayer (name, mark) {
-    let score = 0;
-    const gainPoint = () => score++;
-    const resetPoints = () => score = 0;
+function createPlayer(name, mark) {
+  let score = 0;
+  const gainPoint = () => score++;
+  const resetPoints = () => (score = 0);
 
-    return { name, mark, gainPoint, resetPoints };
+  return { name, mark, score, gainPoint, resetPoints };
 }
 
-const game = (function () {
+const gameboard = (function () {
+  let gameboard = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
 
-    const playRound = function () {
-        do {
+  const placeMark = function (row, col, mark) {
+    gameboard[row][col] = mark === "O" ? 1 : -1;
+  };
 
-        } while(gameboard.checkGameState !== "Continue");
+  const checkGameboard = () => gameboard;
+
+  const checkGameState = function () {
+    const lines = [
+      // Rows
+      [
+        [0, 0],
+        [0, 1],
+        [0, 2],
+      ],
+      [
+        [1, 0],
+        [1, 1],
+        [1, 2],
+      ],
+      [
+        [2, 0],
+        [2, 1],
+        [2, 2],
+      ],
+      // Columns
+      [
+        [0, 0],
+        [1, 0],
+        [2, 0],
+      ],
+      [
+        [0, 1],
+        [1, 1],
+        [2, 1],
+      ],
+      [
+        [0, 2],
+        [1, 2],
+        [2, 2],
+      ],
+      // Diagonals
+      [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+      ],
+      [
+        [0, 2],
+        [1, 1],
+        [2, 0],
+      ],
+    ];
+
+    for (let line of lines) {
+      const sum = line.reduce(
+        (acc, [row, col]) => acc + gameboard[row][col],
+        0
+      );
+
+      if (sum === 3) return "O";
+      if (sum === -3) return "X";
     }
 
+    // Check for draw
+    const isDraw = gameboard.flat().every((element) => element !== 0);
+    return isDraw === true ? "Draw" : "Continue";
+  };
+
+  const resetGameboard = function () {
+    gameboard = [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0, 0, 0],
+    ];
+  };
+
+  return { placeMark, checkGameboard, checkGameState, resetGameboard };
 })();
 
-const gameboard = (function () {
-    let gameboard = [
-        [0, 0, 0],
-        [0, 0, 0],
-        [0, 0, 0]
-    ];
-    
-    const placeMark = function (row, col, mark) {
-        gameboard[row][col] = mark === "O" ? 1 : -1;
-    };
+const gameController = (function () {
+  const playGame = function () {
+    let { playerOne, playerTwo, rounds } = gameController.collectGameData();
+    for (let i = 0; i < rounds; i++) {
+      gameController.playRound(playerOne, playerTwo, i + 1);
+    }
+    gameController.checkGameResult(playerOne, playerTwo);
+  };
 
-    const checkGameboard = () => gameboard;
+  const collectGameData = function () {
+    const nameOne = prompt("What is Player One's Name?", "playerOne");
+    const playerOne = createPlayer(nameOne, "O");
+    const nameTwo = prompt("What is Player Two's Name?", "playerTwo");
+    const playerTwo = createPlayer(nameTwo, "X");
+    const rounds = prompt("How many rounds to play?");
 
-    const checkGameState = function () {
-        const lines = [
-            // Rows
-            [[0,0], [0,1], [0,2]], [[1,0], [1,1], [1,2]], [[2,0], [2,1], [2,2]],
-            // Columns
-            [[0,0], [1,0], [2,0]], [[0,1], [1,1], [2,1]], [[0,2], [1,2], [2,2]],
-            // Diagonals
-            [[0,0], [1,1], [2,2]], [[0,2], [1,1], [2,0]]
-        ];
+    return { playerOne, playerTwo, rounds };
+  };
 
-        for (let line of lines) {
-            const sum = line.reduce((acc, [row, col]) => acc + gameboard[row][col], 0);
+  const playRound = function (playerOne, playerTwo, round) {
+    console.log(`Round ${round} Begin`);
 
-            if (sum === 3) return "O";
-            if (sum === -3) return "X";
-        }
+    let isPlayerOneTurn = true;
 
-        // Check for draw
-        const isDraw = gameboard.flat().every((element) => element !== 0);
-        return isDraw === true ? "Draw" : "Continue";
-    };
+    do {
+      if (isPlayerOneTurn) {
+        console.log(`${playerOne.name}'s Turn`);
+      } else {
+        console.log(`${playerTwo.name}'s Turn`);
+      }
 
-    const resetGameboard = function () {
-        gameboard = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-    };
+      const rowChoice = Number(prompt("What row?"));
+      const colChoice = Number(prompt("What col?"));
+      gameboard.placeMark(
+        rowChoice,
+        colChoice,
+        isPlayerOneTurn ? playerOne.mark : playerTwo.mark
+      );
 
-    return { placeMark, checkGameboard, checkGameState, resetGameboard }
+      console.log(gameboard.checkGameboard());
+
+      isPlayerOneTurn = !isPlayerOneTurn;
+    } while (gameboard.checkGameState() === "Continue");
+
+    switch (gameboard.checkGameState()) {
+      case "O":
+        console.log(`${playerOne.name} Wins`);
+        playerOne.gainPoint;
+        break;
+      case "X":
+        console.log(`${playerTwo.name} Wins`);
+        playerTwo.gainPoint;
+        break;
+      case "Draw":
+        console.log("It's a tie");
+        break;
+    }
+    gameboard.resetGameboard();
+  };
+
+  const checkGameResult = function (playerOne, playerTwo) {
+    if (playerOne.score > playerTwo.score) {
+      console.log(`Game Winner: ${playerOne.name}`);
+    } else if (playerTwo.score > playerOne.score) {
+      console.log(`Game Winner: ${playerTwo.name}`);
+    } else {
+      console.log(`It's a Draw!`);
+    }
+  };
+
+  return { playGame, collectGameData, playRound, checkGameResult };
 })();
 
 /**
  * Main application logic
  */
-function playGame() {
-    const nameOne = prompt("What is Player One's Name?", "playerOne");
-    let playerOne = createPlayer(nameOne, "O");
-    const nameTwo = prompt("What is Player Two's Name?", "playerTwo");
-    let playerTwo = createPlayer(nameTwo, "X");
-    const rounds = prompt("How many rounds to play?");
-    
-    for (let i=0; i < rounds; i++) {
-        console.log(`Round ${i} Begin`)
-
-        let isPlayerOneTurn = true;
-
-        do {
-            if (isPlayerOneTurn) {
-                console.log("Player One's Turn")
-            } else {
-                console.log("Player Two's Turn")
-            }
-
-            const rowChoice = Number(prompt("What row?"));
-            const colChoice = Number(prompt("What col?"));
-            gameboard.placeMark(rowChoice, colChoice, isPlayerOneTurn ? playerOne.mark : playerTwo.mark);
-
-            console.log(gameboard.checkGameboard());
-
-            isPlayerOneTurn = !isPlayerOneTurn;
-        } while (gameboard.checkGameState() === "Continue");
-
-        switch (gameboard.checkGameState()) {
-            case "O":
-                console.log("Player One Wins");
-                playerOne.gainPoint;
-                break;
-            case "X":
-                console.log("Player Two Wins");
-                playerTwo.gainPoint;
-                break;
-            case "Draw":
-                console.log("It's a tie")
-                break;
-        }
-
-        gameboard.resetGameboard();
-
-
-    }
-
+function init() {
+  gameController.playGame();
 }
 
 /**
  * Event Listeners
  */
 function setupEventListeners() {
-    // Add your event listeners here
+  // Add your event listeners here
 }
